@@ -65,6 +65,7 @@ const state = {
   bgmOn:true,
   resumeAfterHelp:false,
   afterHelp:null,
+  pausedByHidden:false,
   taskToken:0
 };
 
@@ -122,7 +123,7 @@ function startGame(){
   state.results=state.questions.map(word=>({word,status:"pending",wrongHits:0,spellingBonus:false}));
   state.currentIndex=0;state.score=0;state.streak=0;state.maxStreak=0;state.currentWrongHits=0;
   state.timeLeft=BASE_TIME;state.elapsed=0;state.bonusScore=0;state.wrongHitCount=0;
-  state.paused=false;state.lock=false;state.gameActive=true;state.lastTick=performance.now();state.afterHelp=null;
+  state.paused=false;state.lock=false;state.gameActive=true;state.lastTick=performance.now();state.afterHelp=null;state.pausedByHidden=false;
   preloadQuestionAudio();
   showScreen("game");startTimer();renderQuestion();
 }
@@ -156,6 +157,18 @@ function resumeGame(){
   state.paused=false;state.lastTick=performance.now();
   if(state.gameActive)startMoleShow();
 }
+/* 화면을 끄거나 다른 앱으로 가 있는 동안에는 남은 시간이 줄지 않게 멈춘다 */
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    if(state.gameActive&&!state.paused){state.pausedByHidden=true;pauseGame()}
+  }else if(state.pausedByHidden){
+    state.pausedByHidden=false;
+    const popupOpen=isHelpOpen()
+      ||$("#spellModal").classList.contains("open")
+      ||$("#exitModal").classList.contains("open");
+    if(state.gameActive&&!popupOpen)resumeGame();
+  }
+});
 function updateHud(){
   $("#roundStat").textContent=`${Math.min(state.currentIndex+1,TOTAL_ROUNDS)}/${TOTAL_ROUNDS}`;
   $("#scoreStat").textContent=state.score.toLocaleString();

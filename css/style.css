@@ -306,7 +306,9 @@ h2{font-size:48px;margin-bottom:12px}
   width:calc(var(--mound-w) * .0126);height:55%;
   background:#b98a54;transform:translateX(-50%);
 }
-@media (hover:none){.slot-no{display:none}}
+/* 번호판은 터치 기기에서도 보여 준다 (블루투스 키보드를 쓰기도 하고, 게임 방법에도 숫자키 안내가 있다).
+   예전에는 @media (hover:none) 으로 숨겼는데, 브라우저마다 이 조건을 다르게 보고해
+   크롬에서만 안 보이는 문제가 있었다 */
 
 /* 단어 카드 */
 .word-card{
